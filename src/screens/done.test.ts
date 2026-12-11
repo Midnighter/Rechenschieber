@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Lang } from '../i18n'
-import { formatTime } from './done'
+import { formatMistakes, formatSeconds, formatTime } from './done'
 
 function stubLanguage(lang: Lang) {
   vi.stubGlobal('localStorage', { getItem: () => lang })
@@ -83,5 +83,44 @@ describe('formatTime', () => {
     expect(formatTime(59500)).toBe('1 Minute')
     stubLanguage('da')
     expect(formatTime(59500)).toBe('1 minut')
+  })
+})
+
+describe('formatSeconds', () => {
+  it('shows one decimal in the language number format', () => {
+    stubLanguage('en')
+    expect(formatSeconds(4200)).toBe('4.2 s')
+    stubLanguage('de')
+    expect(formatSeconds(4200)).toBe('4,2 s')
+    stubLanguage('da')
+    expect(formatSeconds(4200)).toBe('4,2 s')
+  })
+
+  it('keeps a trailing zero and rounds to one decimal', () => {
+    stubLanguage('en')
+    expect(formatSeconds(3000)).toBe('3.0 s')
+    expect(formatSeconds(12349)).toBe('12.3 s')
+    expect(formatSeconds(12351)).toBe('12.4 s')
+  })
+})
+
+describe('formatMistakes', () => {
+  it('calls zero wrong attempts a first try', () => {
+    stubLanguage('en')
+    expect(formatMistakes(0)).toBe('✓ first try')
+    stubLanguage('de')
+    expect(formatMistakes(0)).toBe('✓ gleich richtig')
+    stubLanguage('da')
+    expect(formatMistakes(0)).toBe('✓ første gang')
+  })
+
+  it('uses the singular for exactly 1', () => {
+    stubLanguage('en')
+    expect(formatMistakes(1)).toBe('1 mistake')
+    expect(formatMistakes(2)).toBe('2 mistakes')
+    stubLanguage('de')
+    expect(formatMistakes(2)).toBe('2 Fehler')
+    stubLanguage('da')
+    expect(formatMistakes(3)).toBe('3 fejl')
   })
 })

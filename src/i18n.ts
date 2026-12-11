@@ -38,6 +38,15 @@ const en = {
   timeJoin: '{minutes} and {seconds}',
   playAgain: 'Play again',
   changeSettings: 'Change settings',
+  showDetails: 'Show details',
+  hideDetails: 'Hide details',
+  detailsTitle: 'Your problems',
+  detailSeconds: '{n} s',
+  firstTry: '✓ first try',
+  mistake: '{n} mistake',
+  mistakes: '{n} mistakes',
+  mistakesTotal: 'Mistakes in total: {n}',
+  noMistakes: 'No mistakes at all!',
 } as const
 
 export type MessageKey = keyof typeof en
@@ -74,6 +83,15 @@ const de: Messages = {
   timeJoin: '{minutes} und {seconds}',
   playAgain: 'Nochmal spielen',
   changeSettings: 'Einstellungen ändern',
+  showDetails: 'Details anzeigen',
+  hideDetails: 'Details ausblenden',
+  detailsTitle: 'Deine Aufgaben',
+  detailSeconds: '{n} s',
+  firstTry: '✓ gleich richtig',
+  mistake: '{n} Fehler',
+  mistakes: '{n} Fehler',
+  mistakesTotal: 'Fehler insgesamt: {n}',
+  noMistakes: 'Kein einziger Fehler!',
 }
 
 const da: Messages = {
@@ -106,6 +124,15 @@ const da: Messages = {
   timeJoin: '{minutes} og {seconds}',
   playAgain: 'Spil igen',
   changeSettings: 'Ret indstillinger',
+  showDetails: 'Vis detaljer',
+  hideDetails: 'Skjul detaljer',
+  detailsTitle: 'Dine opgaver',
+  detailSeconds: '{n} s',
+  firstTry: '✓ første gang',
+  mistake: '{n} fejl',
+  mistakes: '{n} fejl',
+  mistakesTotal: 'Fejl i alt: {n}',
+  noMistakes: 'Ikke en eneste fejl!',
 }
 
 const messages: Record<Lang, Messages> = { en, de, da }

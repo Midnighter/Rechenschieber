@@ -76,6 +76,82 @@
   font-size: 1.35rem;
 }
 
+.done-toggle {
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  border-width: 2px;
+  font-size: 1rem;
+}
+
+.done-details {
+  width: 100%;
+  max-width: 26rem;
+  text-align: left;
+}
+
+.done-details[hidden] {
+  display: none;
+}
+
+.done-details-summary {
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+}
+
+.done-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.done-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.done-row + .done-row {
+  border-top: 1px solid var(--border);
+}
+
+.done-row-problem {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.done-row-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.done-row-mistakes {
+  text-align: right;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.done-row-mistakes.is-ok {
+  color: var(--success);
+}
+
+.done-row-mistakes.is-wrong {
+  color: var(--error);
+}
+
 @keyframes done-pop {
   from {
     transform: scale(0.2) rotate(-20deg);

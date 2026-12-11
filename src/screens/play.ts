@@ -6,6 +6,12 @@ const MAX_DIGITS = 4
 const NEXT_DELAY_MS = 500
 const WRONG_MS = 450
 
+export interface ProblemResult {
+  problem: Problem
+  ms: number
+  wrongAttempts: number
+}
+
 type PadKey = { label: string; digit?: string; action?: 'back' | 'ok' }
 
 const PAD: PadKey[] = [
@@ -29,12 +35,13 @@ function el<K extends keyof HTMLElementTagNameMap>(
 export function renderPlay(
   root: HTMLElement,
   settings: Settings,
-  onFinish: (totalMs: number) => void,
+  onFinish: (results: ProblemResult[]) => void,
 ): void {
   let problem: Problem = nextProblem(settings, null)
   let index = 1
   let startedAt = 0
-  let totalMs = 0
+  const results: ProblemResult[] = []
+  let wrongAttempts = 0
   let locked = false
   let wrongTimer: number | undefined
 
@@ -89,6 +96,7 @@ export function renderPlay(
     progress.textContent = t('progress', { current: index, total: settings.count })
     renderQuestion()
     locked = false
+    wrongAttempts = 0
     input.focus()
     startedAt = performance.now()
   }
@@ -106,10 +114,11 @@ export function renderPlay(
   function submit(): void {
     if (locked || input.value === '') return
     if (Number(input.value) !== problem.answer) {
+      wrongAttempts++
       reject()
       return
     }
-    totalMs += performance.now() - startedAt
+    results.push({ problem, ms: performance.now() - startedAt, wrongAttempts })
     locked = true
     window.clearTimeout(wrongTimer)
     input.classList.remove('is-wrong')
@@ -117,7 +126,7 @@ export function renderPlay(
     renderQuestion(problem.answer)
     window.setTimeout(() => {
       if (index >= settings.count) {
-        onFinish(Math.round(totalMs))
+        onFinish(results)
         return
       }
       index++

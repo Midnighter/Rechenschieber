@@ -1,4 +1,5 @@
-import { t } from '../i18n'
+import { getLanguage, t } from '../i18n'
+import type { ProblemResult } from './play'
 import './done.css'
 
 const CONFETTI_COLORS = ['var(--primary)', 'var(--success)', 'var(--error)', '#ffc83d', '#ff7ab8', '#4cc9f0']
@@ -13,6 +14,66 @@ export function formatTime(ms: number): string {
   if (minutes === 0) return secondsText
   if (seconds === 0) return minutesText
   return t('timeJoin', { minutes: minutesText, seconds: secondsText })
+}
+
+export function formatSeconds(ms: number): string {
+  const format = new Intl.NumberFormat(getLanguage(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return t('detailSeconds', { n: format.format(ms / 1000) })
+}
+
+export function formatMistakes(count: number): string {
+  if (count === 0) return t('firstTry')
+  return t(count === 1 ? 'mistake' : 'mistakes', { n: count })
+}
+
+function formatProblem({ problem }: ProblemResult): string {
+  return `${problem.a} ${problem.op === '-' ? '−' : '+'} ${problem.b} = ${problem.answer}`
+}
+
+function createDetails(results: ProblemResult[]): { toggle: HTMLButtonElement; panel: HTMLElement } {
+  const panel = document.createElement('section')
+  panel.id = 'done-details'
+  panel.className = 'done-details'
+  panel.hidden = true
+  panel.setAttribute('aria-label', t('detailsTitle'))
+
+  const wrongTotal = results.reduce((sum, r) => sum + r.wrongAttempts, 0)
+  const summary = document.createElement('p')
+  summary.className = 'done-details-summary'
+  summary.textContent = wrongTotal === 0 ? t('noMistakes') : t('mistakesTotal', { n: wrongTotal })
+
+  const list = document.createElement('ol')
+  list.className = 'done-list'
+  for (const result of results) {
+    const row = document.createElement('li')
+    row.className = 'done-row'
+    const problem = document.createElement('span')
+    problem.className = 'done-row-problem'
+    problem.textContent = formatProblem(result)
+    const time = document.createElement('span')
+    time.className = 'done-row-time'
+    time.textContent = formatSeconds(result.ms)
+    const mistakes = document.createElement('span')
+    mistakes.className = `done-row-mistakes ${result.wrongAttempts === 0 ? 'is-ok' : 'is-wrong'}`
+    mistakes.textContent = formatMistakes(result.wrongAttempts)
+    row.append(problem, time, mistakes)
+    list.append(row)
+  }
+  panel.append(summary, list)
+
+  const toggle = document.createElement('button')
+  toggle.type = 'button'
+  toggle.className = 'btn btn-secondary done-toggle'
+  toggle.textContent = t('showDetails')
+  toggle.setAttribute('aria-expanded', 'false')
+  toggle.setAttribute('aria-controls', panel.id)
+  toggle.addEventListener('click', () => {
+    const open = panel.hidden
+    panel.hidden = !open
+    toggle.setAttribute('aria-expanded', String(open))
+    toggle.textContent = t(open ? 'hideDetails' : 'showDetails')
+  })
+  return { toggle, panel }
 }
 
 function createConfetti(): HTMLElement {
@@ -38,7 +99,7 @@ function createConfetti(): HTMLElement {
 export function renderDone(
   root: HTMLElement,
   name: string,
-  totalMs: number,
+  results: ProblemResult[],
   onPlayAgain: () => void,
   onChangeSettings: () => void,
 ): void {
@@ -59,7 +120,7 @@ export function renderDone(
 
   const time = document.createElement('p')
   time.className = 'done-time'
-  time.textContent = t('totalTime', { time: formatTime(totalMs) })
+  time.textContent = t('totalTime', { time: formatTime(results.reduce((sum, r) => sum + r.ms, 0)) })
 
   const actions = document.createElement('div')
   actions.className = 'done-actions'
@@ -75,7 +136,9 @@ export function renderDone(
   changeSettings.addEventListener('click', onChangeSettings)
   actions.append(playAgain, changeSettings)
 
-  screen.append(hero, heading, time, actions)
+  const { toggle, panel } = createDetails(results)
+
+  screen.append(hero, heading, time, actions, toggle, panel)
   root.replaceChildren(screen)
   playAgain.focus()
 }

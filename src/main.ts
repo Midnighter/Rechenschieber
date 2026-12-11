@@ -1,7 +1,7 @@
 import './style.css'
 import { getLanguage, setLanguage } from './i18n'
 import { renderDone } from './screens/done'
-import { renderPlay } from './screens/play'
+import { renderPlay, type ProblemResult } from './screens/play'
 import { renderSetup, type SetupValues } from './screens/setup'
 
 const root = document.querySelector<HTMLDivElement>('#app')!
@@ -20,12 +20,12 @@ function showSetup(): void {
 
 function startPlay(values: SetupValues): void {
   root.replaceChildren()
-  renderPlay(root, values.settings, (totalMs) => showDone(values, totalMs))
+  renderPlay(root, values.settings, (results) => showDone(values, results))
 }
 
-function showDone(values: SetupValues, totalMs: number): void {
+function showDone(values: SetupValues, results: ProblemResult[]): void {
   root.replaceChildren()
-  renderDone(root, values.name, totalMs, () => startPlay(values), showSetup)
+  renderDone(root, values.name, results, () => startPlay(values), showSetup)
 }
 
 showSetup()
