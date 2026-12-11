@@ -53,3 +53,26 @@ jobs:
       # version worth having.
       - run: gh extension install github/gh-actions-lock --pin v0.4.1
       - run: gh actions-lock --verify
+
+  # Runs axe-core in headless Chromium on every screen of the built app, in
+  # every theme and language, and fails on any accessibility violation. It
+  # needs a real browser, which ubuntu-slim (an unprivileged one-CPU container)
+  # does not provide, so it runs on a full runner. It keeps no screenshots,
+  # videos, traces or other artifacts.
+  axe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      # Builds the app, serves it with `vite preview` and runs e2e/axe.spec.ts.
+      - run: npm run test:axe

@@ -49,18 +49,25 @@ export function renderPlay(
   let nextTimer: number | undefined
   let confirmTimer: number | undefined
 
-  const screen = el('div', 'screen play')
+  const screen = el('main', 'screen play')
+  const heading = el('h1', 'visually-hidden', t('playHeading'))
   const top = el('div', 'play-top')
   const progress = el('p', 'play-progress')
   // The first tap only arms the button; a second tap within CONFIRM_MS aborts the round.
   const stop = el('button', 'play-stop')
   stop.type = 'button'
+  // The visible text is the button's name, so voice control ("tap Stop") works;
+  // the longer explanation is its description.
+  const stopHint = el('span')
+  stopHint.hidden = true
+  stopHint.id = 'play-stop-hint'
+  stop.setAttribute('aria-describedby', stopHint.id)
   const question = el('p', 'play-problem')
   question.setAttribute('aria-live', 'polite')
 
   const form = el('form', 'play-form')
   form.noValidate = true
-  const label = el('label', 'play-label', t('answerLabel'))
+  const label = el('label', 'visually-hidden', t('answerLabel'))
   label.htmlFor = 'play-answer'
   const input = el('input', 'play-input')
   input.id = 'play-answer'
@@ -88,15 +95,22 @@ export function renderPlay(
   })
   pad.append(...buttons)
   form.append(label, input, pad)
-  top.append(progress, stop)
-  screen.append(top, question, form)
+  top.append(progress, stop, stopHint)
+  screen.append(heading, top, question, form)
   root.replaceChildren(screen)
 
   function setArmed(armed: boolean): void {
     window.clearTimeout(confirmTimer)
     stop.classList.toggle('is-armed', armed)
-    stop.textContent = t(armed ? 'stopConfirm' : 'stop')
-    stop.setAttribute('aria-label', t(armed ? 'stopConfirmLabel' : 'stopLabel'))
+    if (armed) {
+      stop.textContent = t('stopConfirm')
+    } else {
+      // The cross is decoration; screen readers and voice control skip it.
+      const cross = el('span', undefined, '✕ ')
+      cross.setAttribute('aria-hidden', 'true')
+      stop.replaceChildren(cross, t('stop'))
+    }
+    stopHint.textContent = t(armed ? 'stopConfirmHint' : 'stopHint')
     if (armed) confirmTimer = window.setTimeout(() => setArmed(false), CONFIRM_MS)
   }
 
