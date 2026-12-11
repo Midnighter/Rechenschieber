@@ -1,0 +1,5 @@
+services:
+  web:
+    command: npm run dev -- --port "$PORT" --strictPort
+    portal:
+      title: Rechenschieber
