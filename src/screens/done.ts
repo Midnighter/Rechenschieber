@@ -8,7 +8,11 @@ export function formatTime(ms: number): string {
   const totalSeconds = Math.max(0, Math.round(ms / 1000)) || 0
   const minutes = Math.floor(totalSeconds / 60)
   const seconds = totalSeconds % 60
-  return `${minutes}:${String(seconds).padStart(2, '0')}`
+  const minutesText = t(minutes === 1 ? 'timeMinute' : 'timeMinutes', { n: minutes })
+  const secondsText = t(seconds === 1 ? 'timeSecond' : 'timeSeconds', { n: seconds })
+  if (minutes === 0) return secondsText
+  if (seconds === 0) return minutesText
+  return t('timeJoin', { minutes: minutesText, seconds: secondsText })
 }
 
 function createConfetti(): HTMLElement {
