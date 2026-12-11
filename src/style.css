@@ -1,16 +1,24 @@
 :root {
-  --bg: #eaf4ff;
-  --surface: #ffffff;
-  --text: #1d2b4f;
-  --muted: #566385;
-  --primary: #2f5fe0;
+  --bg: #fff3e0;
+  --bg-2: #ffe6c7;
+  --surface: #fffdf8;
+  --text: #3b2314;
+  --muted: #7a4a2e;
+  --primary: #c2410c;
+  --primary-hover: #a8360a;
+  --primary-edge: #7c2d07;
+  --primary-ink: #9a3412;
   --primary-text: #ffffff;
-  --success: #157a43;
-  --error: #c42b3c;
-  --radius: 18px;
+  --accent: #ffc83d;
+  --accent-soft: #ffeab0;
+  --success: #12703c;
+  --error: #c1121f;
+  --radius: 20px;
 
-  --border: #c9d8f2;
-  --shadow: 0 6px 20px rgb(47 95 224 / 12%);
+  --border: #a8683a;
+  --edge-soft: #f0c9a0;
+  --focus: #0b5c70;
+  --shadow: 0 8px 20px rgb(124 45 7 / 14%);
   --font: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
 
@@ -31,7 +39,10 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  background: linear-gradient(180deg, var(--bg), #f7fbff);
+  background:
+    radial-gradient(circle at 90% -5%, rgb(255 200 61 / 28%), transparent 45%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font);
   font-size: 1.25rem;
@@ -88,38 +99,49 @@ h1 {
     box-shadow 0.12s ease;
 }
 
+/* Chunky buttons: a darker bottom edge that the button presses down into. */
 .btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translateY(4px);
 }
 
 .btn:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+  box-shadow: none;
 }
 
 .btn-primary {
   background: var(--primary);
   color: var(--primary-text);
-  box-shadow: var(--shadow);
+  box-shadow: 0 5px 0 var(--primary-edge);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #2552c8;
+  background: var(--primary-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--primary-edge);
 }
 
 .btn-secondary {
   background: var(--surface);
-  color: var(--primary);
+  color: var(--primary-ink);
   border-color: var(--primary);
+  box-shadow: 0 5px 0 var(--edge-soft);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #eef3ff;
+  background: var(--accent-soft);
+}
+
+.btn-secondary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--edge-soft);
 }
 
 /* Visible focus for keyboard users */
 :focus-visible {
-  outline: 4px solid #ffb703;
+  outline: 4px solid var(--focus);
   outline-offset: 3px;
 }
 
