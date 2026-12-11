@@ -1,6 +1,6 @@
 import { canGenerate, type Op, type Settings } from '../generator'
-import { LANGUAGES, getLanguage, setLanguage, t, type MessageKey } from '../i18n'
-import { THEMES, applyTheme, defaultTheme, getTheme, saveTheme } from '../theme'
+import { LANGUAGES, getLanguage, setLanguage, t, type Lang, type MessageKey } from '../i18n'
+import { THEMES, applyTheme, defaultTheme, getTheme, saveTheme, type Theme } from '../theme'
 import './setup.css'
 
 export interface SetupValues {
@@ -107,56 +107,65 @@ export function renderSetup(
   initial: SetupValues | null,
   onStart: (values: SetupValues) => void,
 ): void {
-  show(root, toFormState(initial), onStart)
-}
+  const state = toFormState(initial)
 
-function show(root: HTMLElement, state: FormState, onStart: (values: SetupValues) => void): void {
-  const current = getLanguage()
-
-  const langs = el(
-    'div',
-    { className: 'setup-langs' },
-    LANGUAGES.map((l) => {
-      const button = el('button', { type: 'button', className: 'setup-lang', lang: l.code }, [
-        el('span', { textContent: l.flag }),
-      ])
-      button.firstElementChild!.setAttribute('aria-hidden', 'true')
-      button.setAttribute('aria-label', l.name)
-      button.setAttribute('aria-pressed', String(l.code === current))
-      button.addEventListener('click', () => {
-        if (l.code === current) return
-        setLanguage(l.code)
-        show(root, state, onStart)
-        root.querySelector<HTMLElement>(`.setup-lang[lang="${l.code}"]`)?.focus()
-      })
-      return button
-    }),
+  const lang = el(
+    'select',
+    { id: 'setup-lang' },
+    LANGUAGES.map((l) =>
+      el('option', { value: l.code, lang: l.code, selected: l.code === getLanguage(), textContent: `${l.flag} ${l.name}` }),
+    ),
   )
 
   const activeTheme = getTheme() ?? defaultTheme()
 
-  const themes = el(
-    'div',
-    { className: 'setup-themes' },
-    THEMES.map((th) => {
-      // The dot carries data-theme, so it shows its own theme's colors on any page theme.
-      const dot = el('span', { className: 'setup-theme-dot' })
-      dot.dataset.theme = th.id
-      dot.setAttribute('aria-hidden', 'true')
-      const button = el('button', { type: 'button', className: 'setup-theme' }, [dot])
-      button.dataset.id = th.id
-      button.setAttribute('aria-label', t(th.name))
-      button.setAttribute('aria-pressed', String(th.id === activeTheme))
-      button.addEventListener('click', () => {
-        saveTheme(th.id)
-        applyTheme(th.id)
-        show(root, state, onStart)
-        root.querySelector<HTMLElement>(`.setup-theme[data-id="${th.id}"]`)?.focus()
-      })
-      return button
-    }),
+  // The dot carries data-theme, so it shows the chosen theme's colors on any page theme.
+  const dot = el('span', { className: 'setup-theme-dot' })
+  dot.dataset.theme = activeTheme
+  dot.setAttribute('aria-hidden', 'true')
+  const theme = el(
+    'select',
+    { id: 'setup-theme' },
+    THEMES.map((th) => el('option', { value: th.id, selected: th.id === activeTheme })),
   )
+  theme.addEventListener('change', () => {
+    const id = theme.value as Theme
+    saveTheme(id)
+    applyTheme(id)
+    dot.dataset.theme = id
+  })
 
+  const title = el('h1')
+  const screen = el('main', { className: 'screen setup' }, [
+    title,
+    el('div', { className: 'setup-picks' }, [
+      el('div', { className: 'setup-pick' }, [lang]),
+      el('div', { className: 'setup-pick setup-pick-theme' }, [dot, theme]),
+    ]),
+    createForm(state, onStart),
+  ])
+
+  // Translates the screen in place. The pickers stay in the page, so the language select keeps
+  // focus without a focus() call, which on iPadOS would open its picker again.
+  const translate = (): void => {
+    title.textContent = t('appTitle')
+    lang.setAttribute('aria-label', t('languageLabel'))
+    theme.setAttribute('aria-label', t('themeLabel'))
+    THEMES.forEach((th, i) => (theme.options[i].textContent = t(th.name)))
+  }
+  translate()
+
+  lang.addEventListener('change', () => {
+    setLanguage(lang.value as Lang)
+    translate()
+    screen.lastElementChild!.replaceWith(createForm(state, onStart))
+  })
+
+  root.replaceChildren(screen)
+}
+
+// The form, in the current language. It writes what is typed into state, so a rebuilt form keeps it.
+function createForm(state: FormState, onStart: (values: SetupValues) => void): HTMLFormElement {
   const name = textField('setup-name', t('nameLabel'), {
     type: 'text',
     value: state.name,
@@ -216,12 +225,5 @@ function show(root: HTMLElement, state: FormState, onStart: (values: SetupValues
     if ('values' in result) onStart(result.values)
   })
   update()
-
-  const screen = el('main', { className: 'screen setup' }, [
-    el('h1', { textContent: t('appTitle') }),
-    langs,
-    themes,
-    form,
-  ])
-  root.replaceChildren(screen)
+  return form
 }
