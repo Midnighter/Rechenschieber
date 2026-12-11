@@ -5,6 +5,7 @@ import { t } from '../i18n'
 const MAX_DIGITS = 4
 const NEXT_DELAY_MS = 500
 const WRONG_MS = 450
+const CONFIRM_MS = 4000
 
 export interface ProblemResult {
   problem: Problem
@@ -36,6 +37,7 @@ export function renderPlay(
   root: HTMLElement,
   settings: Settings,
   onFinish: (results: ProblemResult[]) => void,
+  onAbort: () => void,
 ): void {
   let problem: Problem = nextProblem(settings, null)
   let index = 1
@@ -44,9 +46,15 @@ export function renderPlay(
   let wrongAttempts = 0
   let locked = false
   let wrongTimer: number | undefined
+  let nextTimer: number | undefined
+  let confirmTimer: number | undefined
 
   const screen = el('div', 'screen play')
+  const top = el('div', 'play-top')
   const progress = el('p', 'play-progress')
+  // The first tap only arms the button; a second tap within CONFIRM_MS aborts the round.
+  const stop = el('button', 'play-stop')
+  stop.type = 'button'
   const question = el('p', 'play-problem')
   question.setAttribute('aria-live', 'polite')
 
@@ -80,8 +88,30 @@ export function renderPlay(
   })
   pad.append(...buttons)
   form.append(label, input, pad)
-  screen.append(progress, question, form)
+  top.append(progress, stop)
+  screen.append(top, question, form)
   root.replaceChildren(screen)
+
+  function setArmed(armed: boolean): void {
+    window.clearTimeout(confirmTimer)
+    stop.classList.toggle('is-armed', armed)
+    stop.textContent = t(armed ? 'stopConfirm' : 'stop')
+    stop.setAttribute('aria-label', t(armed ? 'stopConfirmLabel' : 'stopLabel'))
+    if (armed) confirmTimer = window.setTimeout(() => setArmed(false), CONFIRM_MS)
+  }
+
+  function abort(): void {
+    window.clearTimeout(wrongTimer)
+    window.clearTimeout(nextTimer)
+    window.clearTimeout(confirmTimer)
+    locked = true
+    onAbort()
+  }
+
+  function toggleStop(): void {
+    if (stop.classList.contains('is-armed')) abort()
+    else setArmed(true)
+  }
 
   function renderQuestion(answer?: number): void {
     const op = problem.op === '-' ? '−' : '+'
@@ -124,8 +154,9 @@ export function renderPlay(
     input.classList.remove('is-wrong')
     input.classList.add('is-correct')
     renderQuestion(problem.answer)
-    window.setTimeout(() => {
+    nextTimer = window.setTimeout(() => {
       if (index >= settings.count) {
+        window.clearTimeout(confirmTimer)
         onFinish(results)
         return
       }
@@ -146,11 +177,19 @@ export function renderPlay(
     submit()
   })
 
+  stop.addEventListener('click', toggleStop)
+
+  // Escape arms and confirms the stop button, like tapping it.
+  screen.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.repeat) toggleStop()
+  })
+
   // Keep focus in the field so a physical keyboard always works.
   screen.addEventListener('mousedown', (event) => {
     if (event.target !== input) event.preventDefault()
   })
   screen.addEventListener('click', () => input.focus())
 
+  setArmed(false)
   showProblem()
 }

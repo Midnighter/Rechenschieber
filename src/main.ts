@@ -21,7 +21,7 @@ function showSetup(): void {
 
 function startPlay(values: SetupValues): void {
   root.replaceChildren()
-  renderPlay(root, values.settings, (results) => finishRound(values, results))
+  renderPlay(root, values.settings, (results) => finishRound(values, results), showSetup)
 }
 
 // Called once per finished round: the round is saved here, so redrawing the done screen never saves it again.
