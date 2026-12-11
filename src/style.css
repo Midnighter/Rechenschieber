@@ -1,3 +1,12 @@
+/* Nunito (SIL OFL), Latin subset, variable weight. See fonts/OFL.txt. */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('./fonts/nunito-latin-wght.woff2') format('woff2');
+}
+
 :root {
   --bg: #fff3e0;
   --bg-2: #ffe6c7;
@@ -19,7 +28,7 @@
   --edge-soft: #f0c9a0;
   --focus: #0b5c70;
   --shadow: 0 8px 20px rgb(124 45 7 / 14%);
-  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto,
+  --font: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
 
   color-scheme: light;
