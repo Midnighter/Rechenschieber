@@ -1,0 +1,55 @@
+name: Checks
+
+# The repository's checks, in one place, called by CI for every push and pull
+# request and by the deploy workflow before it builds. Nothing here produces the
+# artifact that gets published: the deploy workflow's build job installs only
+# the npm packages and runs Vite, so a compromised test dependency cannot reach
+# the site through a cache or a leftover file.
+
+on:
+  workflow_dispatch: {}
+  workflow_call: {}
+
+permissions: {}
+
+jobs:
+  ci:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          # The latest LTS, so there is no version to bump here.
+          node-version: lts/*
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev
+      - run: npm audit --audit-level=high
+      - run: npm test
+      # Type checks with tsc, then builds, only to prove the app compiles. The
+      # deploy workflow builds the artifact it publishes in a job of its own.
+      - run: npm run build
+
+  # Fails when .github/workflows/actions.lock is out of sync with the
+  # workflows or a locked pin no longer verifies upstream.
+  lockfile:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # Pinned by hand: the extension is not a Python or npm package, and
+      # Dependabot has no ecosystem for gh extensions, so nothing will bump
+      # this. Raise it when gh-actions-lock releases a version worth having.
+      - run: gh extension install github/gh-actions-lock --pin v0.4.1
+      - run: gh actions-lock --verify

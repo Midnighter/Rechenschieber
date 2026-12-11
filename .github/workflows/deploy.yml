@@ -1,0 +1,69 @@
+name: Deploy
+
+# Publishes the app to GitHub Pages. Pull requests never reach this workflow,
+# and the `github-pages` environment is limited to main in the repository
+# settings, so a manual run from another branch cannot publish either.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions: {}
+
+# A second push waits for the running deployment instead of cancelling it, so
+# a deployment is never cut off halfway and the newest push is published last.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    # The same checks CI runs, as a gate before anything is built.
+    uses: $/.github/workflows/checks.yml
+    # Must cover every permission the called workflow's jobs ask for: a job
+    # that asks for more than this fails the whole run before it starts.
+    permissions:
+      contents: read
+
+  build:
+    # Produces the site that gets published, so it runs as little as possible:
+    # npm ci and Vite, and no test runner or cache. A compromised dev
+    # dependency can only reach the site from this job, and it holds no token
+    # that can publish.
+    needs: [checks]
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: lts/*
+          # Don't restore a cache in a job that builds what gets published.
+          package-manager-cache: false
+      # The site is built without running dependency install scripts.
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist/
+
+  deploy:
+    # Holds the tokens that can change the site, so it checks out nothing and
+    # runs no npm code.
+    needs: [build]
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
