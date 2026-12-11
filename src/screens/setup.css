@@ -1,0 +1,127 @@
+.setup-langs {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.setup-lang {
+  min-width: 64px;
+  padding: 0.25rem 0.75rem;
+  border: 3px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: inherit;
+  font-size: 2rem;
+  line-height: 1;
+  min-height: 56px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.setup-lang[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: #e3ebff;
+  box-shadow: 0 0 0 3px rgb(47 95 224 / 25%);
+}
+
+.setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.field,
+.setup-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field > label,
+.setup-form legend {
+  padding: 0;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.setup-form input[type='text'],
+.setup-form input[type='number'] {
+  width: 100%;
+  min-height: 56px;
+  padding: 0.5rem 1rem;
+  border: 3px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.35rem;
+}
+
+.setup-row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.setup-row > .field {
+  flex: 1 1 0;
+}
+
+.setup-row .field > label {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.setup-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.setup-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0.25rem 1.1rem 0.25rem 0.9rem;
+  border: 3px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.setup-check:has(input:checked) {
+  border-color: var(--primary);
+  background: #e3ebff;
+}
+
+.setup-check:has(input:focus-visible) {
+  outline: 4px solid #ffb703;
+  outline-offset: 3px;
+}
+
+.setup-check input {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.setup-check input:focus-visible {
+  outline: none;
+}
+
+.setup-message {
+  min-height: 3em;
+  color: var(--error);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
