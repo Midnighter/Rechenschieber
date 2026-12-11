@@ -1,3 +1,4 @@
+import type { Comparison } from '../history'
 import { getLanguage, t } from '../i18n'
 import type { ProblemResult } from './play'
 import './done.css'
@@ -24,6 +25,32 @@ export function formatSeconds(ms: number): string {
 export function formatMistakes(count: number): string {
   if (count === 0) return t('firstTry')
   return t(count === 1 ? 'mistake' : 'mistakes', { n: count })
+}
+
+export function formatComparison(comparison: Comparison): string {
+  if (comparison.kind === 'same') return t('compareSame')
+  const time = formatTime(comparison.seconds * 1000)
+  return t(comparison.kind === 'faster' ? 'compareFaster' : 'compareSlower', { time })
+}
+
+export function formatFewerMistakes(count: number): string {
+  return t(count === 1 ? 'fewerMistake' : 'fewerMistakes', { n: count })
+}
+
+function createComparison(comparison: Comparison): HTMLElement {
+  const box = document.createElement('div')
+  box.className = 'done-compare'
+  const line = document.createElement('p')
+  line.className = `done-compare-line is-${comparison.kind}`
+  line.textContent = formatComparison(comparison)
+  box.append(line)
+  if (comparison.fewerMistakes > 0) {
+    const mistakes = document.createElement('p')
+    mistakes.className = 'done-compare-mistakes'
+    mistakes.textContent = formatFewerMistakes(comparison.fewerMistakes)
+    box.append(mistakes)
+  }
+  return box
 }
 
 function formatProblem({ problem }: ProblemResult): string {
@@ -100,6 +127,7 @@ export function renderDone(
   root: HTMLElement,
   name: string,
   results: ProblemResult[],
+  comparison: Comparison | null,
   onPlayAgain: () => void,
   onChangeSettings: () => void,
 ): void {
@@ -138,7 +166,9 @@ export function renderDone(
 
   const { toggle, panel } = createDetails(results)
 
-  screen.append(hero, heading, time, actions, toggle, panel)
+  screen.append(hero, heading, time)
+  if (comparison) screen.append(createComparison(comparison))
+  screen.append(actions, toggle, panel)
   root.replaceChildren(screen)
   playAgain.focus()
 }

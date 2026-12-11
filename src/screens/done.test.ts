@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Lang } from '../i18n'
-import { formatMistakes, formatSeconds, formatTime } from './done'
+import { formatComparison, formatFewerMistakes, formatMistakes, formatSeconds, formatTime } from './done'
 
 function stubLanguage(lang: Lang) {
   vi.stubGlobal('localStorage', { getItem: () => lang })
@@ -122,5 +122,53 @@ describe('formatMistakes', () => {
     expect(formatMistakes(2)).toBe('2 Fehler')
     stubLanguage('da')
     expect(formatMistakes(3)).toBe('3 fejl')
+  })
+})
+
+describe('formatComparison', () => {
+  const faster = { kind: 'faster', seconds: 20, fewerMistakes: 0 } as const
+  const slower = { kind: 'slower', seconds: 65, fewerMistakes: 0 } as const
+  const same = { kind: 'same', seconds: 0, fewerMistakes: 0 } as const
+
+  it('celebrates a faster round with the spelled-out difference', () => {
+    stubLanguage('en')
+    expect(formatComparison(faster)).toBe('You were 20 seconds faster than last time! 🚀')
+    stubLanguage('de')
+    expect(formatComparison(faster)).toBe('Du warst 20 Sekunden schneller als beim letzten Mal! 🚀')
+    stubLanguage('da')
+    expect(formatComparison(faster)).toBe('Du var 20 sekunder hurtigere end sidste gang! 🚀')
+  })
+
+  it('encourages after a slower round', () => {
+    stubLanguage('en')
+    expect(formatComparison(slower)).toBe(
+      "Last time you were 1 minute and 5 seconds faster. Keep practising, you'll get there!",
+    )
+    stubLanguage('de')
+    expect(formatComparison(slower)).toContain('1 Minute und 5 Sekunden schneller')
+    stubLanguage('da')
+    expect(formatComparison(slower)).toContain('1 minut og 5 sekunder hurtigere')
+  })
+
+  it('uses the singular for one second', () => {
+    stubLanguage('en')
+    expect(formatComparison({ ...faster, seconds: 1 })).toBe('You were 1 second faster than last time! 🚀')
+  })
+
+  it('says so when the rounded seconds are the same', () => {
+    stubLanguage('en')
+    expect(formatComparison(same)).toBe('Exactly as fast as last time!')
+  })
+})
+
+describe('formatFewerMistakes', () => {
+  it('uses the singular for exactly 1', () => {
+    stubLanguage('en')
+    expect(formatFewerMistakes(1)).toBe('1 fewer mistake than last time!')
+    expect(formatFewerMistakes(3)).toBe('3 fewer mistakes than last time!')
+    stubLanguage('de')
+    expect(formatFewerMistakes(3)).toBe('3 Fehler weniger als beim letzten Mal!')
+    stubLanguage('da')
+    expect(formatFewerMistakes(3)).toBe('3 fejl færre end sidste gang!')
   })
 })

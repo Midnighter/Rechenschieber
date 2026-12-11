@@ -47,6 +47,11 @@ const en = {
   mistakes: '{n} mistakes',
   mistakesTotal: 'Mistakes in total: {n}',
   noMistakes: 'No mistakes at all!',
+  compareFaster: 'You were {time} faster than last time! 🚀',
+  compareSlower: "Last time you were {time} faster. Keep practising, you'll get there!",
+  compareSame: 'Exactly as fast as last time!',
+  fewerMistake: '{n} fewer mistake than last time!',
+  fewerMistakes: '{n} fewer mistakes than last time!',
 } as const
 
 export type MessageKey = keyof typeof en
@@ -92,6 +97,11 @@ const de: Messages = {
   mistakes: '{n} Fehler',
   mistakesTotal: 'Fehler insgesamt: {n}',
   noMistakes: 'Kein einziger Fehler!',
+  compareFaster: 'Du warst {time} schneller als beim letzten Mal! 🚀',
+  compareSlower: 'Beim letzten Mal warst du {time} schneller. Übe weiter, du schaffst das!',
+  compareSame: 'Genau so schnell wie beim letzten Mal!',
+  fewerMistake: '{n} Fehler weniger als beim letzten Mal!',
+  fewerMistakes: '{n} Fehler weniger als beim letzten Mal!',
 }
 
 const da: Messages = {
@@ -133,6 +143,11 @@ const da: Messages = {
   mistakes: '{n} fejl',
   mistakesTotal: 'Fejl i alt: {n}',
   noMistakes: 'Ikke en eneste fejl!',
+  compareFaster: 'Du var {time} hurtigere end sidste gang! 🚀',
+  compareSlower: 'Sidste gang var du {time} hurtigere. Bliv ved med at øve, så kan du det snart!',
+  compareSame: 'Lige så hurtig som sidste gang!',
+  fewerMistake: '{n} fejl færre end sidste gang!',
+  fewerMistakes: '{n} fejl færre end sidste gang!',
 }
 
 const messages: Record<Lang, Messages> = { en, de, da }
