@@ -7,6 +7,14 @@ on:
   # skipped blocks every pull request the filter does not match.
   pull_request:
     branches: [main]
+  # Changes pushed straight to main never pass through a pull request, so this
+  # audits them as they land. It reports after the fact and does not hold back
+  # the deploy, which is separate. Nothing waits on this run, so a paths filter
+  # is safe here: only pushes that change a workflow need auditing.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
   # Several of zizmor's audits report on facts that live upstream rather than in
   # this repository: an action's repository being archived, a published advisory
   # against an action, a tag that has moved off the commit it named. None of
@@ -24,26 +32,31 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-    env:
-      # Without a token zizmor runs offline and skips every online audit with
-      # only a warning, which would leave both the weekly run and every pull
-      # request checking less than they appear to. The audits only read, so a
-      # read-only token is enough.
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@v10.4.0
-
-      # Runs zizmor directly rather than through zizmorcore/zizmor-action, so
-      # that its version lives in .github/tool-requirements.txt where Dependabot
-      # updates it. `--format=github` reports findings as annotations, the same
-      # as the action's `annotations: true`; the action's SARIF upload would need
-      # `security-events: write`. zizmor exits non-zero on any finding, so the
-      # job still fails.
-      - name: Audit the workflows
-        run: >-
-          uvx --constraints .github/tool-requirements.txt --from zizmor zizmor
-          --format=github .github/workflows
+      # The action pins zizmor itself: it carries the version and the hash of
+      # every wheel for it, and installs only a wheel that matches. Pinning the
+      # action in actions.lock therefore pins zizmor too, and Dependabot's
+      # github-actions ecosystem raises a pull request for each new action
+      # release, which is how zizmor stays current. Nothing else lists its
+      # version.
+      #
+      # Online audits stay on, which is the action's default. The action passes
+      # its `token` input, which defaults to the workflow's token, to zizmor.
+      # Without a token zizmor skips every online audit with only a warning,
+      # which would leave both the weekly run and every pull request checking
+      # less than they appear to. The audits only read, so the job's read-only
+      # token is enough.
+      #
+      # Annotations report findings on the pull request and need no more than
+      # `contents: read`. The action's default, a SARIF upload to code
+      # scanning, would need `security-events: write`. The job still fails on
+      # any finding.
+      - uses: zizmorcore/zizmor-action@v0.9.2
+        with:
+          inputs: .github/workflows
+          advanced-security: false
+          annotations: true
