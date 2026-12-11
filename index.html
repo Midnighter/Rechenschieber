@@ -3,6 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Apply a saved theme before first paint, so the page never flashes the default colors.
+      // Keep the key and the ids in sync with src/theme.ts.
+      try {
+        var theme = localStorage.getItem('rechenschieber.theme')
+        if (['original', 'ice', 'aloha', 'ocean', 'toys', 'swamp', 'marigold', 'starship'].indexOf(theme) >= 0) {
+          document.documentElement.dataset.theme = theme
+        }
+      } catch (e) {}
+    </script>
     <title>Rechenschieber</title>
     <meta name="description" content="Solve short computations in a number range you choose, as quickly as you can!" />
     <meta name="color-scheme" content="light dark" />

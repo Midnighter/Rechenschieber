@@ -4,10 +4,15 @@ import { getLanguage, setLanguage } from './i18n'
 import { renderDone } from './screens/done'
 import { renderPlay, type ProblemResult } from './screens/play'
 import { renderSetup, type SetupValues } from './screens/setup'
+import { applyTheme, getTheme } from './theme'
 
 const root = document.querySelector<HTMLDivElement>('#app')!
 
 setLanguage(getLanguage())
+
+// The inline script in index.html already set the theme; this also matches the browser bar to it.
+const theme = getTheme()
+if (theme) applyTheme(theme)
 
 let last: SetupValues | null = null
 

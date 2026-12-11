@@ -8,13 +8,24 @@
 }
 
 :root {
+  --radius: 20px;
+  --font: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --shadow: 0 8px 20px color-mix(in srgb, var(--primary-edge) 14%, transparent);
+}
+
+/* Themes: one block of color variables each, selected by data-theme on <html>. The picker's
+   swatches set data-theme on themselves to show their own colors. --primary-hover is derived:
+   darker on light themes, lighter on dark ones. */
+:root,
+[data-theme='original'] {
   --bg: #fff3e0;
   --bg-2: #ffe6c7;
   --surface: #fffdf8;
   --text: #3b2314;
   --muted: #7a4a2e;
   --primary: #c2410c;
-  --primary-hover: #a8360a;
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, black);
   --primary-edge: #7c2d07;
   --primary-ink: #9a3412;
   --primary-text: #ffffff;
@@ -22,16 +33,181 @@
   --accent-soft: #ffeab0;
   --success: #12703c;
   --error: #c1121f;
-  --radius: 20px;
-
   --border: #a8683a;
   --edge-soft: #f0c9a0;
   --focus: #0b5c70;
-  --shadow: 0 8px 20px rgb(124 45 7 / 14%);
-  --font: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-
   color-scheme: light;
+}
+
+[data-theme='ice'] {
+  --bg: #eaf4fb;
+  --bg-2: #d3e7f7;
+  --surface: #fbfdff;
+  --text: #12324a;
+  --muted: #3e6280;
+  --primary: #2563a8;
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, black);
+  --primary-edge: #143a66;
+  --primary-ink: #1d4f88;
+  --primary-text: #ffffff;
+  --accent: #a9c8f0;
+  --accent-soft: #dcecff;
+  --success: #12703c;
+  --error: #b4232f;
+  --border: #6f96b8;
+  --edge-soft: #c4dcef;
+  --focus: #7a3fb0;
+  color-scheme: light;
+}
+
+[data-theme='aloha'] {
+  --bg: #e4f5fa;
+  --bg-2: #c6e9f4;
+  --surface: #fffdf8;
+  --text: #10324a;
+  --muted: #355f78;
+  --primary: #2b5fc7;
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, black);
+  --primary-edge: #183a80;
+  --primary-ink: #224fa8;
+  --primary-text: #ffffff;
+  --accent: #ff7ab8;
+  --accent-soft: #ffe0ee;
+  --success: #12703c;
+  --error: #c1121f;
+  --border: #5f8fb0;
+  --edge-soft: #b9dcec;
+  --focus: #a3125a;
+  color-scheme: light;
+}
+
+[data-theme='ocean'] {
+  --bg: #fdf1df;
+  --bg-2: #d7f0ea;
+  --surface: #fffdf8;
+  --text: #173a36;
+  --muted: #3f625c;
+  --primary: #0f766e;
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, black);
+  --primary-edge: #0a4a45;
+  --primary-ink: #0b5f58;
+  --primary-text: #ffffff;
+  --accent: #ff8a65;
+  --accent-soft: #ffe1d6;
+  --success: #12703c;
+  --error: #c1121f;
+  --border: #5a9a90;
+  --edge-soft: #bfe3db;
+  --focus: #b4361c;
+  color-scheme: light;
+}
+
+[data-theme='toys'] {
+  --bg: #e3f2ff;
+  --bg-2: #cfe6ff;
+  --surface: #ffffff;
+  --text: #2a2140;
+  --muted: #544a6e;
+  --primary: #c62828;
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, black);
+  --primary-edge: #7f1717;
+  --primary-ink: #a61f1f;
+  --primary-text: #ffffff;
+  --accent: #ffd23f;
+  --accent-soft: #fff1b8;
+  --success: #12703c;
+  --error: #b0151d;
+  --border: #3f6fb5;
+  --edge-soft: #bcd6f5;
+  --focus: #3b2f8f;
+  color-scheme: light;
+}
+
+[data-theme='swamp'] {
+  --bg: #eef5dc;
+  --bg-2: #dcebbd;
+  --surface: #fdfdf5;
+  --text: #24301a;
+  --muted: #4f5e3c;
+  --primary: #4d7c0f;
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, black);
+  --primary-edge: #2d4d06;
+  --primary-ink: #3f6a0a;
+  --primary-text: #ffffff;
+  --accent: #c9a227;
+  --accent-soft: #f3e6b5;
+  --success: #0f6b39;
+  --error: #b3261e;
+  --border: #7a8f4e;
+  --edge-soft: #cfe0a8;
+  --focus: #6b3fa0;
+  color-scheme: light;
+}
+
+[data-theme='marigold'] {
+  --bg: #1f1030;
+  --bg-2: #2b1642;
+  --surface: #331b4f;
+  --text: #fdf0ff;
+  --muted: #d7b9e6;
+  --primary: #ff9f1c;
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, white);
+  --primary-edge: #a85a00;
+  --primary-ink: #ffb347;
+  --primary-text: #2a1200;
+  --accent: #ff4fa3;
+  --accent-soft: #4f2470;
+  --success: #5ee08a;
+  --error: #ff7b7b;
+  --border: #9b6fbf;
+  --edge-soft: #4a2a66;
+  --focus: #7ee8fa;
+  color-scheme: dark;
+}
+
+[data-theme='starship'] {
+  --bg: #0d1b2a;
+  --bg-2: #132a40;
+  --surface: #17324d;
+  --text: #eef6ff;
+  --muted: #a9c2dc;
+  --primary: #ffd23f;
+  --primary-hover: color-mix(in srgb, var(--primary) 87%, white);
+  --primary-edge: #a88700;
+  --primary-ink: #ffd23f;
+  --primary-text: #1d1600;
+  --accent: #5bc0eb;
+  --accent-soft: #1f4566;
+  --success: #4ade80;
+  --error: #ff8a8a;
+  --border: #6a94bd;
+  --edge-soft: #24496b;
+  --focus: #ff8fc7;
+  color-scheme: dark;
+}
+
+/* No saved choice: follow the device. Keep identical to the Starship block above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0d1b2a;
+    --bg-2: #132a40;
+    --surface: #17324d;
+    --text: #eef6ff;
+    --muted: #a9c2dc;
+    --primary: #ffd23f;
+    --primary-hover: color-mix(in srgb, var(--primary) 87%, white);
+    --primary-edge: #a88700;
+    --primary-ink: #ffd23f;
+    --primary-text: #1d1600;
+    --accent: #5bc0eb;
+    --accent-soft: #1f4566;
+    --success: #4ade80;
+    --error: #ff8a8a;
+    --border: #6a94bd;
+    --edge-soft: #24496b;
+    --focus: #ff8fc7;
+    color-scheme: dark;
+  }
 }
 
 *,
@@ -49,7 +225,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   background:
-    radial-gradient(circle at 90% -5%, rgb(255 200 61 / 28%), transparent 45%),
+    radial-gradient(circle at 90% -5%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 45%),
     linear-gradient(180deg, var(--bg), var(--bg-2));
   background-attachment: fixed;
   color: var(--text);

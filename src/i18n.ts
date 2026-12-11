@@ -56,6 +56,14 @@ const en = {
   compareSame: 'Exactly as fast as last time!',
   fewerMistake: '{n} fewer mistake than last time!',
   fewerMistakes: '{n} fewer mistakes than last time!',
+  themeOriginal: 'Original',
+  themeIce: 'Ice Palace',
+  themeAloha: 'Aloha',
+  themeOcean: 'Ocean Voyage',
+  themeToys: 'Toy Box',
+  themeSwamp: 'Swamp',
+  themeMarigold: 'Marigold Night',
+  themeStarship: 'Starship',
 } as const
 
 export type MessageKey = keyof typeof en
@@ -110,6 +118,14 @@ const de: Messages = {
   compareSame: 'Genau so schnell wie beim letzten Mal!',
   fewerMistake: '{n} Fehler weniger als beim letzten Mal!',
   fewerMistakes: '{n} Fehler weniger als beim letzten Mal!',
+  themeOriginal: 'Original',
+  themeIce: 'Eispalast',
+  themeAloha: 'Aloha',
+  themeOcean: 'Meeresreise',
+  themeToys: 'Spielzeugkiste',
+  themeSwamp: 'Sumpf',
+  themeMarigold: 'Ringelblumen-Nacht',
+  themeStarship: 'Raumschiff',
 }
 
 const da: Messages = {
@@ -160,6 +176,14 @@ const da: Messages = {
   compareSame: 'Lige så hurtig som sidste gang!',
   fewerMistake: '{n} fejl færre end sidste gang!',
   fewerMistakes: '{n} fejl færre end sidste gang!',
+  themeOriginal: 'Original',
+  themeIce: 'Ispalads',
+  themeAloha: 'Aloha',
+  themeOcean: 'Havrejsen',
+  themeToys: 'Legetøjskassen',
+  themeSwamp: 'Mosen',
+  themeMarigold: 'Morgenfruenat',
+  themeStarship: 'Rumskib',
 }
 
 const messages: Record<Lang, Messages> = { en, de, da }

@@ -1,5 +1,6 @@
 import { canGenerate, type Op, type Settings } from '../generator'
 import { LANGUAGES, getLanguage, setLanguage, t, type MessageKey } from '../i18n'
+import { THEMES, applyTheme, defaultTheme, getTheme, saveTheme } from '../theme'
 import './setup.css'
 
 export interface SetupValues {
@@ -132,6 +133,30 @@ function show(root: HTMLElement, state: FormState, onStart: (values: SetupValues
     }),
   )
 
+  const activeTheme = getTheme() ?? defaultTheme()
+
+  const themes = el(
+    'div',
+    { className: 'setup-themes' },
+    THEMES.map((th) => {
+      // The dot carries data-theme, so it shows its own theme's colors on any page theme.
+      const dot = el('span', { className: 'setup-theme-dot' })
+      dot.dataset.theme = th.id
+      dot.setAttribute('aria-hidden', 'true')
+      const button = el('button', { type: 'button', className: 'setup-theme' }, [dot])
+      button.dataset.id = th.id
+      button.setAttribute('aria-label', t(th.name))
+      button.setAttribute('aria-pressed', String(th.id === activeTheme))
+      button.addEventListener('click', () => {
+        saveTheme(th.id)
+        applyTheme(th.id)
+        show(root, state, onStart)
+        root.querySelector<HTMLElement>(`.setup-theme[data-id="${th.id}"]`)?.focus()
+      })
+      return button
+    }),
+  )
+
   const name = textField('setup-name', t('nameLabel'), {
     type: 'text',
     value: state.name,
@@ -195,6 +220,7 @@ function show(root: HTMLElement, state: FormState, onStart: (values: SetupValues
   const screen = el('main', { className: 'screen setup' }, [
     el('h1', { textContent: t('appTitle') }),
     langs,
+    themes,
     form,
   ])
   root.replaceChildren(screen)

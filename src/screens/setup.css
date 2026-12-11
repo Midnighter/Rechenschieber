@@ -8,7 +8,8 @@
   gap: 0.75rem;
 }
 
-.setup-lang {
+.setup-lang,
+.setup-theme {
   min-width: 64px;
   padding: 0.25rem 0.75rem;
   border: 3px solid var(--border);
@@ -23,10 +24,37 @@
   touch-action: manipulation;
 }
 
-.setup-lang[aria-pressed='true'] {
+.setup-lang[aria-pressed='true'],
+.setup-theme[aria-pressed='true'] {
   border-color: var(--primary);
   background: var(--accent-soft);
-  box-shadow: 0 0 0 3px rgb(255 200 61 / 70%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.setup-themes {
+  display: grid;
+  grid-template-columns: repeat(4, 56px);
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.setup-theme {
+  min-width: 56px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+/* Left half: the theme's background. Right half: its main and its accent color. */
+.setup-theme-dot {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, var(--bg) 50%, transparent 50%),
+    linear-gradient(180deg, var(--primary) 50%, var(--accent) 50%);
 }
 
 .setup-form {

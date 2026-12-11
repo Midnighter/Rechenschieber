@@ -3,7 +3,14 @@ import { getLanguage, t } from '../i18n'
 import type { ProblemResult } from './play'
 import './done.css'
 
-const CONFETTI_COLORS = ['var(--primary)', 'var(--success)', 'var(--error)', '#ffc83d', '#ff7ab8', '#4cc9f0']
+const CONFETTI_COLORS = [
+  'var(--primary)',
+  'var(--success)',
+  'var(--error)',
+  'var(--accent)',
+  'var(--primary-ink)',
+  'var(--focus)',
+]
 const CONFETTI_COUNT = 28
 
 export function formatTime(ms: number): string {
