@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Prepares a fresh Amp orb. Claude Code runs the eventmodelers modeling agent
+# (npx @eventmodelers/cli run --modeling), which authenticates with the
+# CLAUDE_CODE_OAUTH_TOKEN secret at run time.
+set -euo pipefail
+
+if command -v claude >/dev/null 2>&1; then
+  echo "Claude Code already installed: $(claude --version)"
+else
+  echo "Installing Claude Code"
+  time npm install --global --no-fund --no-audit @anthropic-ai/claude-code
+fi
