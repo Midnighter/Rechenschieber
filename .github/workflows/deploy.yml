@@ -48,7 +48,7 @@ jobs:
       # The site is built without running dependency install scripts.
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist/
 
